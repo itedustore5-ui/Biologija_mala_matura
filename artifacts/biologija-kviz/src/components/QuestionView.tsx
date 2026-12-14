@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import type { Question, Revealed } from "@/lib/api";
+import { formatPoints, type Question, type Revealed } from "@/lib/api";
 
 /**
  * Приказ једног задатка.
@@ -224,9 +224,15 @@ export function QuestionView({
             <p className="mt-1 text-sm text-muted-foreground">{question.hint}</p>
           ) : null}
         </div>
-        <span className="shrink-0 whitespace-nowrap rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+        <span
+          className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-xs ${badgeStyle(
+            locked,
+            earnedPoints ?? (outcome === undefined ? undefined : outcome ? question.points : 0),
+            question.points,
+          )}`}
+        >
           {earnedPoints !== undefined
-            ? `${earnedPoints}/${question.points}`
+            ? `${formatPoints(earnedPoints)}/${question.points}`
             : locked && outcome !== undefined
               ? `${outcome ? question.points : 0}/${question.points}`
               : `${question.points} поен${question.points === 1 ? "" : "а"}`}
@@ -272,6 +278,14 @@ export function QuestionView({
       ) : null}
     </article>
   );
+}
+
+/** Боја ознаке бодова после провере: зелено пуно, жуто делимично, црвено 0. */
+function badgeStyle(locked: boolean, earned: number | undefined, max: number): string {
+  if (!locked || earned === undefined) return "bg-muted text-muted-foreground";
+  if (earned >= max) return "bg-emerald-500/20 text-emerald-300";
+  if (earned > 0) return "bg-amber-400/20 text-amber-200";
+  return "bg-rose-500/20 text-rose-300";
 }
 
 /** Поље за упис: 17px, јер iOS зумира страну при фокусу на ситнијем тексту. */

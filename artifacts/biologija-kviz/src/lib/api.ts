@@ -201,6 +201,9 @@ export type AdminResult = {
 // развоју) апликације за више предмета би иначе делиле пријаву.
 export const TOKEN_KEY = "biologija-matura-token";
 
+/** Бодови онако како их пише кључ: „2,5“, не „2.5“. */
+export const formatPoints = (value: number) => String(value).replace(".", ",");
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem(TOKEN_KEY);
   const response = await fetch(`/api${path}`, {

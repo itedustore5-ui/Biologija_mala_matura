@@ -9,12 +9,15 @@
  * ако при уносу теста промакне један задатак, укупан број поена се не поклапа,
  * а проценат који ученик види је нетачан за све који су тест већ радили.
  */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { exams } from "../src/data/exams";
 import { isScored, type Question } from "../src/data/types";
 import { sanitizeQuestion } from "../src/lib/scoring";
 import { scoreExam, scoreExamAnswer } from "../src/lib/exam-scoring";
 
 const problems: string[] = [];
+const IMAGES = resolve(import.meta.dirname, "..", "..", "biologija-kviz", "public", "images");
 
 function correctAnswerFor(q: Question): string | null {
   switch (q.type) {
@@ -34,6 +37,31 @@ function correctAnswerFor(q: Question): string | null {
       return q.correctCells.flatMap((cols, row) => cols.map((c) => `${row}-${c}`)).join(",");
     case "pick":
       return q.correctTokens.join(",");
+    default:
+      return null;
+  }
+}
+
+/**
+ * Одговор у коме је тачно `hits` ставки, остале без одговора; са `spoil` још
+ * једна ставка означена погрешно. null кад тип нема ставке.
+ */
+function partialAnswer(q: Question, hits: number, spoil: boolean): string | null {
+  switch (q.type) {
+    case "multi": {
+      const wrong = q.options.findIndex((_, i) => !q.correctAnswers.includes(i));
+      const picked = q.correctAnswers.slice(0, hits);
+      if (spoil && wrong >= 0) picked.push(wrong);
+      return picked.join(",");
+    }
+    case "match":
+      return q.correctPairs
+        .map((v, i) => (i < hits ? v : spoil && i === hits ? (v + 1) % q.rightItems.length : -1))
+        .join(",");
+    case "tf":
+      return q.correct
+        .map((v, i) => (i < hits ? (v ? "T" : "N") : spoil && i === hits ? (v ? "N" : "T") : ""))
+        .join(",");
     default:
       return null;
   }
@@ -84,20 +112,30 @@ for (const exam of exams) {
   for (const q of exam.questions) {
     if (!isScored(q)) continue;
 
-    // Делимично тачан одговор: изостави једну ставку тамо где то има смисла.
-    if (q.type === "multi" && q.correctAnswers.length > 1) {
-      const partial = q.correctAnswers.slice(0, -1).join(",");
-      const got = scoreExamAnswer(q, partial);
-      if (got <= 0 || got >= q.points)
-        fail(`задатак ${q.id}: делимично тачан одговор носи ${got} од ${q.points}`);
-    }
-    if (q.type === "tf" && q.correct.length > 1) {
-      const partial = q.correct
-        .map((v, i) => (i === 0 ? (v ? "N" : "T") : v ? "T" : "N"))
-        .join(",");
-      const got = scoreExamAnswer(q, partial);
-      if (got >= q.points)
-        fail(`задатак ${q.id}: одговор са грешком носи пун број поена`);
+    if (q.image && !existsSync(resolve(IMAGES, q.image)))
+      fail(`задатак ${q.id}: слика „${q.image}“ не постоји у public/images`);
+
+    // Сваки задатак носи највише 1 бод, као на испиту.
+    if (q.points !== 1) fail(`задатак ${q.id}: носи ${q.points} бодова, а на испиту највише 1`);
+
+    // Пола бода по кључу: толико тачних ставки без иједне нетачне носи 0,5, а
+    // иста ствар са једном погрешно означеном ставком — 0.
+    if (q.halfCredit !== undefined) {
+      const half = partialAnswer(q, q.halfCredit, false);
+      const spoiled = partialAnswer(q, q.halfCredit, true);
+      if (half === null) fail(`задатак ${q.id}: тип „${q.type}“ нема ставке за пола бода`);
+      else {
+        const got = scoreExamAnswer(q, half);
+        if (got !== q.points / 2)
+          fail(`задатак ${q.id}: ${q.halfCredit} тачне ставке носе ${got}, а по кључу ${q.points / 2}`);
+        if (spoiled !== null && scoreExamAnswer(q, spoiled) !== 0)
+          fail(`задатак ${q.id}: пола бода остаје и уз погрешно означену ставку`);
+      }
+    } else if (q.type !== "single" && q.type !== "fill" && q.type !== "open") {
+      // Без пола бода у кључу: делимично тачан одговор не носи ништа.
+      const some = partialAnswer(q, 1, false);
+      if (some !== null && scoreExamAnswer(q, some) !== 0)
+        fail(`задатак ${q.id}: делимично тачан одговор носи бодове, а кључ их не предвиђа`);
     }
 
     const sanitized = sanitizeQuestion(q) as Record<string, unknown>;

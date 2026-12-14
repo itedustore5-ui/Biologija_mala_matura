@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { QuestionView } from "@/components/QuestionView";
 import {
   api,
+  formatPoints,
   type AnswerMap,
   type ExamAttemptResult,
   type ExamDetail,
@@ -33,8 +34,9 @@ export function ExamsPage() {
       <header>
         <h1 className="text-2xl font-semibold">Тестови из претходних година</h1>
         <p className="mt-1 text-muted-foreground">
-          Тестови са завршних испита раде се у целини и бодују се по испитном
-          кључу, где се код већине задатака признаје и делимично тачан одговор.
+          Званични тестови из биологије са завршних испита раде се у целини и
+          бодују по званичном кључу: сваки задатак носи највише 1 бод, а пола
+          бода само тамо где кључ то предвиђа.
         </p>
       </header>
 
@@ -67,7 +69,7 @@ export function ExamsPage() {
                 </div>
                 {exam.bestPoints !== null ? (
                   <span className="shrink-0 rounded-md bg-primary/15 px-2 py-1 text-sm font-semibold text-primary">
-                    {exam.bestPoints}/{exam.totalPoints}
+                    {formatPoints(exam.bestPoints)}/{exam.totalPoints}
                   </span>
                 ) : null}
               </div>
@@ -157,25 +159,30 @@ export function ExamPage() {
       </header>
 
       {result ? (
-        <div className="rounded-xl border border-primary/50 bg-primary/10 p-5">
-          <p className="text-lg font-semibold">
-            {result.pointsEarned} од {result.pointsTotal} поена ({result.percentage}%)
-          </p>
-        </div>
+        <ResultSummary
+          pointsEarned={result.pointsEarned}
+          pointsTotal={result.pointsTotal}
+          percentage={result.percentage}
+          tasks={exam.questions.map((q, i) => ({
+            number: i + 1,
+            status: statusOf(points?.get(q.id) ?? 0, q.points, (answers[q.id] ?? "").trim() !== ""),
+          }))}
+        />
       ) : null}
 
       <div className="space-y-4">
         {exam.questions.map((q, i) => (
-          <QuestionView
-            key={q.id}
-            index={i + 1}
-            question={q}
-            answer={answers[q.id] ?? ""}
-            onChange={(value) => setAnswers((prev) => ({ ...prev, [q.id]: value }))}
-            reveal={reveal?.get(q.id)}
-            correct={points ? points.get(q.id) === q.points : undefined}
-            earnedPoints={points?.get(q.id)}
-          />
+          <div key={q.id} id={`zadatak-${i + 1}`}>
+            <QuestionView
+              index={i + 1}
+              question={q}
+              answer={answers[q.id] ?? ""}
+              onChange={(value) => setAnswers((prev) => ({ ...prev, [q.id]: value }))}
+              reveal={reveal?.get(q.id)}
+              correct={points ? points.get(q.id) === q.points : undefined}
+              earnedPoints={points?.get(q.id)}
+            />
+          </div>
         ))}
       </div>
 
@@ -193,6 +200,75 @@ export function ExamPage() {
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+type TaskStatus = "tacno" | "delimicno" | "netacno" | "prazno";
+
+function statusOf(earned: number, max: number, answered: boolean): TaskStatus {
+  if (earned >= max) return "tacno";
+  if (earned > 0) return "delimicno";
+  return answered ? "netacno" : "prazno";
+}
+
+const STATUS_STYLE: Record<TaskStatus, string> = {
+  tacno: "border-emerald-500 bg-emerald-500/15 text-emerald-300",
+  delimicno: "border-amber-400 bg-amber-400/15 text-amber-200",
+  netacno: "border-rose-500 bg-rose-500/15 text-rose-300",
+  prazno: "border-border bg-muted text-muted-foreground",
+};
+
+/**
+ * Преглед после предаје: колико је задатака тачно, делимично, нетачно и без
+ * одговора, и дугме за сваки задатак које води до њега — да ученик у тесту
+ * од 20 задатака одмах нађе где је погрешио.
+ */
+function ResultSummary({
+  pointsEarned,
+  pointsTotal,
+  percentage,
+  tasks,
+}: {
+  pointsEarned: number;
+  pointsTotal: number;
+  percentage: number;
+  tasks: { number: number; status: TaskStatus }[];
+}) {
+  const count = (status: TaskStatus) => tasks.filter((t) => t.status === status).length;
+  const goTo = (number: number) => {
+    const el = document.getElementById(`zadatak-${number}`);
+    // scrollIntoView би подвукао задатак под лепљиво заглавље.
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16 });
+  };
+
+  return (
+    <div className="space-y-4 rounded-xl border border-primary/50 bg-primary/10 p-4 sm:p-5">
+      <p className="text-lg font-semibold">
+        {formatPoints(pointsEarned)} од {formatPoints(pointsTotal)} поена ({percentage}%)
+      </p>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+        <li className="text-emerald-300">Тачно: {count("tacno")}</li>
+        <li className="text-amber-200">Делимично: {count("delimicno")}</li>
+        <li className="text-rose-300">Нетачно: {count("netacno")}</li>
+        <li className="text-muted-foreground">Без одговора: {count("prazno")}</li>
+      </ul>
+      <div className="flex flex-wrap gap-2" aria-label="Задаци">
+        {tasks.map((t) => (
+          <button
+            key={t.number}
+            type="button"
+            onClick={() => goTo(t.number)}
+            aria-label={`Задатак ${t.number}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg border text-[15px] font-semibold tabular-nums ${STATUS_STYLE[t.status]}`}
+          >
+            {t.number}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        У задацима испод зелено је тачан одговор, а црвено твој погрешан одговор.
+      </p>
     </div>
   );
 }

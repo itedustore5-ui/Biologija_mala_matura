@@ -97,3 +97,35 @@ Nije prenet:
 - **20** — pored zadatka je na skenu škrabotina hemijskom, ne crtež iz knjige.
 
 `verify:scoring` pada ako zadatak pokazuje na sliku koje nema na disku.
+
+## Testovi sa završnih ispita (2023–2026)
+
+Izvor: zvanični testovi iz biologije i uputstva za pregledanje (ZVKOV), u
+`testovi iz prethodnih godina/` (u gitu od komita 89b46fd). PDF-ovi imaju tekstualni sloj,
+pa je tekst preuzet iz njega, a ne prekucan. Uneto skriptom
+`scripts/import-exam.mjs` u `artifacts/api-server/src/data/exams/`.
+
+| Test | Ključ | Zadataka |
+|---|---|---|
+| 2023, jun | `zavrsni-2023-jun` | 20 |
+| 2024, jun | `zavrsni-2024-jun` | 20 |
+| 2025 | `zavrsni-2025` (rok nije naveden u fajlu) | 20 |
+| 2026, jun | `zavrsni-2026-jun` | 20 |
+
+- Tekst je proveren mašinski: svaka rečenica i svaki ponuđeni odgovor postoje u
+  PDF-u testa, a tačan odgovor svakog zadatka sa jednim tačnim odgovorom stoji u
+  ključu pod istim brojem. Zadaci sa tabelom i više tačnih odgovora provereni su
+  ručno prema ključu.
+- Na tri mesta PDF ima latinično slovo usred ćirilične reči („митоxoндрија“,
+  „Koја“, „кружићe“); upisano je ćirilično, izgleda isto.
+- Slike: 2023/5 (hromozom), 2024/4 (sistem za varenje), 2024/14 (oplođenje),
+  2026/18 (šema mejoze) — izvučene iz PDF-a u originalnoj rezoluciji.
+- Bodovanje po zvaničnom uputstvu: svaki zadatak najviše 1 bod; 0,5 boda samo
+  gde ključ kaže „dva tačna odgovora i nijedan netačan – 0,5 bodova“
+  (`halfCredit`). Jedna pogrešno označena stavka poništava pola boda.
+- Ključevi nemaju objašnjenja — objašnjenja su napisana za aplikaciju.
+- Testovi ne navode nivo ni oblast. Oblast je određena po sadržaju zadatka, a
+  nivo je zamena („srednji“) koju upisuje skripta — u analizi po nivoima ove
+  stavke ne računati.
+- Na svakoj strani testa stoji da se testovi ne smeju umnožavati ni javno
+  objavljivati bez saglasnosti ZVKOV-a.
