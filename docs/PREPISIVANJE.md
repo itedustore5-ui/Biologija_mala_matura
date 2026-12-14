@@ -5,13 +5,18 @@ završni ispit*, ZVKOV, školska 2025/2026, deo **BIOLOGIJA**, zadaci **1–120*
 (knjiga str. 7–33). Sken je `Biologija.pdf` u korenu repoa (27 strana,
 CamScanner, bez tekstualnog sloja; nije u gitu).
 
-Uneto je **svih 120 zadataka**, doslovno kako stoje u knjizi. Tačan broj po
-nivou i oblasti, i spisak zadataka čiji odgovor čeka proveru, u svakom trenutku
-ispisuje:
+Uneto je **svih 120 zadataka**, doslovno kako stoje u knjizi — i sa
+štamparskim greškama (42, 118). Tačan broj po nivou i oblasti i poreklo
+odgovora ispisuje:
 
 ```bash
 pnpm --filter @workspace/api-server run verify:scoring
 ```
+
+Drugi sken iste knjige (`Scanned_20261214-2115.pdf`, 38 strana, decembar 2026)
+ima i zadatke i **REŠENJA** (knjiga str. 155–163). Tekst svih zadataka je
+upoređen reč po reč sa tim skenom; strane sa zadacima 65–69 i 81–85 su na
+njemu zamućene, pa za njih važi prvi sken.
 
 ## Nivoi i oblasti
 
@@ -33,53 +38,35 @@ prema njemu.
 
 ## Odakle su tačni odgovori
 
-Sken 2025/26 **nema odeljak REŠENJA**. Zato svaki zadatak nosi `answerOrigin`:
+Svih 120 odgovora je provereno u rešenjima zbirke 2025/26 (knjiga str.
+155–163) i svi nose `answerOrigin: { kind: "solutions-2025" }`. Ranije sporni
+zadaci su rešenjima razrešeni ovako:
 
-| Poreklo | Zadataka | Značenje |
-|---|---|---|
-| `solutions-2019` | 68 | isti zadatak postoji u izdanju 2019/20; odgovor iz njegovih rešenja |
-| `derived` | 52 | nov zadatak; odgovor izveden iz gradiva, čeka proveru |
-| `solutions-2025` | 0 | proveren u rešenjima 2025/26 |
+| Zadatak | Po rešenjima |
+|---|---|
+| 16 | sunđeri → pupljenje (str. 156) |
+| 32 | papir → samo reciklaža |
+| 50 | А, Б, Г — „Митаре се“ nije zajednička osobina (str. 159) |
 
-Izdanje 2019/20 je `Zbirka-zavrsni-Kombinovani.pdf` (Downloads): biologija je
-na početku knjige, njena REŠENJA na PDF stranama 111–116, spisak šifara
-standarda na PDF strani 140. Odgovor je prenošen po **tekstu** ponuđenog odgovora, ne po
-slovu — redosled se između izdanja ponegde menja.
-
-### Sporno — proveriti pre nego što učenici počnu
-
-| Zadatak | Uzeto | Drugi mogući odgovor |
-|---|---|---|
-| 16 | sunđeri → pupljenje | regeneracija (fragmentacija) — sunđeri se razmnožavaju na oba načina |
-| 32 | papir → reciklaža | papir se može i kompostirati |
-| 50 | tačno 1, 2, 4 | 1, 2, 4 i 5 — ako zbirka „Mitare se“ računa kao zajedničko pticama i sisarima |
-
-### Kako se proverava
-
-1. Skenirati strane REŠENJA za biologiju iz zbirke 2025/26. Rešenja istorije
-   počinju na strani 174 (zadatak 241), pa je biologija nekoliko strana ranije.
-2. Za svaki zadatak sa spiska iz `verify:scoring`: ako se rešenje slaže,
-   `answerOrigin` postaje `{ kind: "solutions-2025" }`. Ako se ne slaže, ispravlja
-   se odgovor i u komentar iznad zadatka upisuje šta je bilo i zašto.
-3. Poželjno je proći i 68 zadataka iz 2019/20 — rešenje se između izdanja
-   retko menja, ali se menja.
-4. `pnpm --filter @workspace/api-server test` i `verify:scoring` moraju proći.
-
-**Pre nego što učenici počnu.** Promena tačnog odgovora posle toga menja značenje
-već sačuvanih pokušaja (`attempt_items.is_correct`), a to se ne ispravlja.
+Ako se odgovor ikad menja: **pre nego što učenici počnu.** Promena tačnog
+odgovora posle toga menja značenje već sačuvanih pokušaja
+(`attempt_items.is_correct`), a to se ne ispravlja.
 
 ## Prilagođavanja (svako stoji i u komentaru iznad zadatka)
 
-- **5, 72, 94** — u knjizi je jedno polje unapred popunjeno (Б, Г, Д). Tip
-  `order` traži mesto za svaku stavku, pa napomena ispod zahteva kaže šta je
-  popunjeno.
-- **21, 57** — dve kućice koje vode u istu: oba upisa idu u jedno polje koje
-  prima oba redosleda (`eitherOrder`).
+- **5, 53, 72, 94** — lanac kućica (5, 94) ili kružića (53, 72) sa
+  strelicama, kao u knjizi; učenik u svako polje bira slovo. Polje koje je u
+  knjizi već popunjeno (5: Б, 72: Г, 94: Д) stoji popunjeno (`prefilled`).
+  Na telefonu užem od 440px lanac teče odozgo nadole.
+- **21, 57** — šema se crta kao u knjizi (`chain`), umesto slike prazne šeme.
+  Dve kućice koje vode u istu su jedno polje koje prima oba redosleda
+  (`eitherOrder`, `picks: 2`).
+- **1, 9, 21, 57, 100** — gde knjiga sama nudi reči ili brojeve, učenik ih
+  bira sa spiska (`choices`) umesto da kuca. Reč na liniji u 57 se kuca, jer
+  je knjiga ne nudi.
 - **70, 104** — ponuđeni odgovori su crteži bez oznaka; svaki crtež je posebna
   slika sa kružićem ispod.
 - **97** — kućice za upis u tabeli mitoza/mejoza (`fill` sa `table`).
-- **100** — oznake hromozoma se pišu latiničnim X i Y, kao u šemi; prihvata se i
-  ćirilično „ХХ“.
 - **105** — slova se u knjizi upisuju u piramidu; ovde se za svakog člana bira
   nivo piramide (`match`), da se izbegne kucanje slova А/В, koja latinična
   tastatura daje kao drugačije znakove.
@@ -88,13 +75,13 @@ već sačuvanih pokušaja (`attempt_items.is_correct`), a to se ne ispravlja.
 - Podebljano u knjizi (negacije: „**не живи**“, „**нису**“) piše se između
   zvezdica i tako se i prikazuje.
 
-## Ispravke teksta
+## Tekst kao u knjizi
 
-- **42** — u knjizi „?.“ na kraju zahteva; tačka izostavljena.
-- **61** — desna ivica skena odsečena („реагова…“, „Успостав…“, „нив…“); krajevi
-  reči dopunjeni po smislu.
+Tekst se ne ispravlja, ni kad u knjizi ima grešku:
+
+- **42** — zahtev završava sa „?.“, kako stoji u knjizi.
 - **94** — prva stavka glasi „примају драж“ (jednina), kako stoji u knjizi.
-- **118** — u knjizi „коцентрисано“; ispravljeno u „концентрисано“.
+- **118** — „коцентрисано“, kako stoji u knjizi.
 
 ## Slike
 
@@ -102,10 +89,11 @@ Prilozi su isečeni iz PDF-a na 200 dpi u
 `artifacts/biologija-kviz/public/images/zadatak-NNN.png`. Isečci namerno ne
 obuhvataju kružiće za odgovor — primerak je mestimično popunjen.
 
-Nisu preneti:
+Crtež orke i ajkule (**74**) je isečen sa drugog skena; rukom upisane reči
+(„плућа“, „шкрге“, „конвергенција“) su uklonjene, sam crtež nije menjan.
+
+Nije prenet:
 
 - **20** — pored zadatka je na skenu škrabotina hemijskom, ne crtež iz knjige.
-- **74** — pored crteža orke i ajkule su rukom upisani odgovori („плућа“,
-  „шкрге“). Zahtev je razumljiv i bez crteža.
 
 `verify:scoring` pada ako zadatak pokazuje na sliku koje nema na disku.

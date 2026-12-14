@@ -3,23 +3,20 @@ import { isScored } from "../data/types";
 import { cellsOf, parseCells, scoreAnswer } from "./scoring";
 
 /**
- * Бодовање завршног испита.
+ * Бодовање завршног испита, по званичном упутству за прегледање:
  *
- * Разлика у односу на вежбање: на испиту се код задатака са више ставки
- * (вишеструки избор, повезивање, редослед, тачно/нетачно, подвлачење) признаје
- * делимично тачан одговор. Зато овде не враћамо тачно/нетачно него број поена.
+ *   − Сваки задатак доноси највише 1 бод.
+ *   − За било који одговор који се разликује од решења ученик добија 0 бодова.
+ *   − 0,5 бодова само у задацима у којима је то предвиђено упутством.
  *
- * Зашто нема казнених поена за погрешно означене ставке иако их неки кључеви
- * имају: збирка и званични кључеви са претходних испита не примењују исто
- * правило сваке године. Док се не унесе тест чији кључ то тражи, увођење казне
- * би променило резултате свих већ решених тестова уназад.
+ * Где кључ предвиђа пола бода, увек гласи исто: „два тачна одговора и ниједан
+ * нетачан – 0,5 бодова“. Колико тачних ставки треба пише у задатку
+ * (`halfCredit`); ставка је ред табеле, тврдња или понуђени одговор. Једна
+ * погрешно означена ставка поништава пола бода — иначе би ученик који означи
+ * све понуђено добијао поене без знања. Ставка без одговора није нетачна.
  */
 
 const round = (value: number) => Math.round(value * 100) / 100;
-
-/** Делимични поени се заокружују на пола поена, како је на испиту. */
-const toHalfPoints = (ratio: number, points: number) =>
-  round(Math.floor(ratio * points * 2) / 2);
 
 const parseIndices = (answer: string) =>
   answer
@@ -29,68 +26,91 @@ const parseIndices = (answer: string) =>
     .map(Number)
     .filter((n) => Number.isInteger(n));
 
-export function scoreExamAnswer(question: Question, answer: string): number {
-  if (!isScored(question)) return 0;
-  if (!answer || answer.trim() === "") return 0;
-
-  // Потпуно тачан одговор увек носи све поене, без обзира на тип.
-  if (scoreAnswer(question, answer)) return round(question.points);
-
+/** Колико је ставки тачно, а колико означено погрешно. */
+function tally(question: Question, answer: string): { hits: number; wrong: number } | null {
   switch (question.type) {
-    case "multi": {
+    case "multi":
+    case "pick": {
       const given = new Set(parseIndices(answer));
-      const correct = new Set(question.correctAnswers);
-      // Означена нетачна ставка поништава делимичне поене — иначе би ученик
-      // који означи све понуђено добио поене без икаквог знања.
-      for (const g of given) if (!correct.has(g)) return 0;
-      return toHalfPoints(given.size / correct.size, question.points);
+      const correct = new Set(question.type === "multi" ? question.correctAnswers : question.correctTokens);
+      const hits = [...given].filter((g) => correct.has(g)).length;
+      return { hits, wrong: given.size - hits };
     }
 
     case "match": {
-      const given = parseIndices(answer);
-      const hits = question.correctPairs.filter((v, i) => given[i] === v).length;
-      return toHalfPoints(hits / question.correctPairs.length, question.points);
+      const given = answer.split(",").map((p) => Number(p.trim()));
+      let hits = 0;
+      let wrong = 0;
+      question.correctPairs.forEach((v, i) => {
+        const g = given[i];
+        if (g === undefined || !Number.isInteger(g) || g < 0) return; // ред без одговора
+        if (g === v) hits++;
+        else wrong++;
+      });
+      return { hits, wrong };
     }
 
     case "order": {
-      const given = parseIndices(answer);
-      const hits = question.correctOrder.filter((v, i) => given[i] === v).length;
-      return toHalfPoints(hits / question.correctOrder.length, question.points);
+      const given = answer.split(",").map((p) => Number(p.trim()));
+      let hits = 0;
+      let wrong = 0;
+      question.correctOrder.forEach((v, i) => {
+        const g = given[i];
+        if (g === undefined || !Number.isInteger(g) || g < 1) return;
+        if (g === v) hits++;
+        else wrong++;
+      });
+      return { hits, wrong };
     }
 
     case "tf": {
       const given = answer.split(",").map((v) => v.trim().toUpperCase());
-      const hits = question.correct.filter(
-        (v, i) => given[i] === (v ? "T" : "N"),
-      ).length;
-      return toHalfPoints(hits / question.correct.length, question.points);
+      let hits = 0;
+      let wrong = 0;
+      question.correct.forEach((v, i) => {
+        const g = given[i];
+        if (g !== "T" && g !== "N") return; // тврдња без одговора
+        if (g === (v ? "T" : "N")) hits++;
+        else wrong++;
+      });
+      return { hits, wrong };
     }
 
     case "grid": {
-      // Делимични поени по реду табеле: ред се признаје кад су у њему обојени
-      // тачно прави кружићи. Ред у коме не треба бојити ништа (трихинелоза у
-      // задатку 112) тако носи поен само ако је остао празан.
+      // Ставка је ред табеле. Ред без иједног обојеног кружића нема одговор.
       const given = parseCells(answer);
       const correct = cellsOf(question.correctCells);
-      const rowHits = question.rows.filter((_, row) => {
+      let hits = 0;
+      let wrong = 0;
+      question.rows.forEach((_, row) => {
         const inRow = (cells: Set<string>) =>
           [...cells].filter((c) => c.startsWith(`${row}-`)).sort().join(",");
-        return inRow(given) === inRow(correct);
-      }).length;
-      return toHalfPoints(rowHits / question.rows.length, question.points);
+        const mine = inRow(given);
+        if (mine === "") return;
+        if (mine === inRow(correct)) hits++;
+        else wrong++;
+      });
+      return { hits, wrong };
     }
 
-    case "pick": {
-      const given = new Set(parseIndices(answer));
-      const correct = new Set(question.correctTokens);
-      for (const g of given) if (!correct.has(g)) return 0;
-      return toHalfPoints(given.size / correct.size, question.points);
-    }
-
-    // Једноструки избор и допуњавање немају делимично тачан одговор.
+    // Једноструки избор, допуњавање и писање немају ставке.
     default:
-      return 0;
+      return null;
   }
+}
+
+export function scoreExamAnswer(question: Question, answer: string): number {
+  if (!isScored(question)) return 0;
+  if (!answer || answer.trim() === "") return 0;
+
+  // Потпуно тачан одговор носи све поене.
+  if (scoreAnswer(question, answer)) return round(question.points);
+
+  // Пола бода само где га кључ предвиђа.
+  if (question.halfCredit === undefined) return 0;
+  const counted = tally(question, answer);
+  if (!counted || counted.wrong > 0) return 0;
+  return counted.hits >= question.halfCredit ? round(question.points / 2) : 0;
 }
 
 export function scoreExam(

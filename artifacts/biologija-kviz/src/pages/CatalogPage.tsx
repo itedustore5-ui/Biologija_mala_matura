@@ -8,6 +8,22 @@ import { api, AREA_SHORT, type Catalog } from "@/lib/api";
  * Збирка из биологије нема други део (задатке уз одабране текстове), па нема
  * ни екрана за њега.
  */
+/**
+ * Бројеви задатака из књиге, сажети у распоне: [97, 98, …, 103, 120] →
+ * „97–103, 120“. Ученик тако на картици види које задатке из збирке ту ради.
+ */
+function ranges(ids: number[]): string {
+  const sorted = [...ids].sort((a, b) => a - b);
+  const out: string[] = [];
+  for (let i = 0; i < sorted.length; ) {
+    let j = i;
+    while (j + 1 < sorted.length && sorted[j + 1] === sorted[j]! + 1) j++;
+    out.push(j > i ? `${sorted[i]}–${sorted[j]}` : String(sorted[i]));
+    i = j + 1;
+  }
+  return out.join(", ");
+}
+
 export default function CatalogPage() {
   const [, navigate] = useLocation();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -61,7 +77,8 @@ export default function CatalogPage() {
           <h2 className="mb-3 text-lg font-semibold">{level.label}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {level.areas.map((area) => {
-              const empty = area.questionCount === 0 || !catalog.practiceAllowed;
+              const none = area.questionCount === 0;
+              const empty = none || !catalog.practiceAllowed;
               return (
                 <button
                   key={area.key}
@@ -77,6 +94,11 @@ export default function CatalogPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium">{AREA_SHORT[area.key]}</p>
+                      {!none ? (
+                        <p className="mt-0.5 text-sm font-medium text-primary">
+                          Задаци {ranges(area.questionIds)}
+                        </p>
+                      ) : null}
                       {/* Пун назив само кад се разликује од кратког — иначе би
                           исти наслов стајао двапут. */}
                       {area.label !== AREA_SHORT[area.key] ? (
@@ -90,7 +112,9 @@ export default function CatalogPage() {
                     ) : null}
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {empty
+                    {/* Кад вежбање није отворено, задаци ипак постоје — пише колико
+                        их је, а не „нема задатака“. */}
+                    {none
                       ? "још нема задатака"
                       : `${area.questionCount} задатака · ${area.attemptsCount} покушаја`}
                   </p>

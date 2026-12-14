@@ -15,7 +15,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "На слици су жива бића (дрвеће, птица, дабар, риба, зец) заједно са неживом природом у којој живе (вода, земљиште). Животна заједница (биоценоза) и њено станиште (биотоп) заједно чине екосистем.",
-    answerOrigin: { kind: "solutions-2019", task: 23 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 26,
@@ -34,7 +34,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Биљке у башти праве хлад, транспирацијом повећавају влажност ваздуха, а крошње ублажавају буку. Тако жива бића мењају услове неживе природе око себе.",
-    answerOrigin: { kind: "solutions-2019", task: 24 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 27,
@@ -54,7 +54,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswers: [0, 2],
     explanation:
       "Трава је једини произвођач. Скакавац се храни травом, па је потрошач I реда; жаба је потрошач II, а белоушка III реда — потрошача је три. Гљива разлаже угинула бића и стоји на крају ланца као разлагач.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 28,
@@ -68,7 +68,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Фотосинтезом биљке везују угљеник из угљен-диоксида у храну, исхраном он прелази у тела животиња, а дисањем се враћа у ваздух као угљен-диоксид. Транспирација је испаравање воде преко листова — у њој угљеник не учествује.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 29,
@@ -82,7 +82,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 3,
     explanation:
       "Мрки медвед, дивља свиња и шумска сова живе у нашим шумама. Медвед гризли живи у Северној Америци, па га у нашим четинарским шумама нема.",
-    answerOrigin: { kind: "solutions-2019", task: 26 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   // У складу са решењем издања 2019/20 (задатак 101): угљен(IV)-оксид →
   // повећање ефекта стаклене баште.
@@ -103,7 +103,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Угљен-диоксид задржава топлоту у атмосфери (ефекат стаклене баште), па његово нагомилавање доводи до глобалног загревања. Озонски омотач оштећују фреони, а киселе кише настају од оксида сумпора и азота.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 31,
@@ -117,7 +117,7 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Лишајеви су веома осетљиви на загађен ваздух, па нестају у околини фабрика. Зато служе као показатељи (биоиндикатори) чистоће ваздуха.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 32,
@@ -135,11 +135,7 @@ export const osnovniEkosistem: Question[] = [
     ],
     explanation:
       "Стакло, папир и пластика се рециклирају — од њих се поново праве нови производи. Остаци хране и опало лишће су органски отпад који се компостира: разлажу га микроорганизми и настаје хумус.",
-    answerOrigin: {
-      kind: "derived",
-      doubt:
-        "папир се може и компостирати; узето је да спада само под рециклажу, као у уобичајеној подели отпада.",
-    },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 33,
@@ -158,6 +154,6 @@ export const osnovniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Пластична кеса се у природи разлаже стотинама година. Најмање отпада настаје кад се кеса уопште не узме, већ се користи сопствена торба за вишекратну употребу.",
-    answerOrigin: { kind: "solutions-2019", task: 30 },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

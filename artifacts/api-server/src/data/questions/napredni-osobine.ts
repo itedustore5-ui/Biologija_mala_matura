@@ -19,7 +19,7 @@ export const napredniOsobine: Question[] = [
     correctAnswer: 2,
     explanation:
       "И вируси и бактерије имају наследни материјал. Вируси немају ћелијску грађу, па ни мембрану, и на њих антибиотици не делују. Многе бактерије нису паразити, а ни вируси не нападају само човека.",
-    answerOrigin: { kind: "solutions-2019", task: 77 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 84,
@@ -38,7 +38,7 @@ export const napredniOsobine: Question[] = [
     correctAnswer: 1,
     explanation:
       "Жива бића препознајемо по животним процесима: расту, реагују на дражи, крећу се, хране се, дишу и размножавају се. Камен нема ниједну од тих особина; лепота и чврстина нису мерило живота.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 85,
@@ -57,7 +57,7 @@ export const napredniOsobine: Question[] = [
     correctAnswer: 3,
     explanation:
       "Тело маховине је подељено на стабаоце и листиће са хлорофилом — то је грађа биљке. Ни корал се не креће активно, а упијање воде и живот на копну не раздвајају биљке од животиња.",
-    answerOrigin: { kind: "solutions-2019", task: 79 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 86,
@@ -71,7 +71,7 @@ export const napredniOsobine: Question[] = [
     correctAnswer: 2,
     explanation:
       "Бор има семе у шишаркама, на љуспама, непокривено плодом — зато је голосеменица. Скривеносеменице имају семе затворено у плоду, а папрати и маховине семе уопште немају, већ се размножавају спорама.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 87,
@@ -85,6 +85,6 @@ export const napredniOsobine: Question[] = [
     correctAnswer: 3,
     explanation:
       "Бентос чине организми дна, а на великим дубинама влада огроман притисак воде и хране је мало. Тамошње рибе имају висок унутрашњи притисак, који уравнотежује притисак воде, и велика уста са зубима да ухвате сваки плен на који наиђу.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

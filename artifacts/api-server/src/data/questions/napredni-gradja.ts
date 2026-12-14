@@ -16,7 +16,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 0,
     explanation:
       "Ајкула је риба и дише шкргама. Делфин (сисар) и гуштер (гмизавац) дишу плућима. Жаба дише плућима и преко коже, али су јој главни унутрашњи органи за дисање ипак плућа.",
-    answerOrigin: { kind: "solutions-2019", task: 82 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 89,
@@ -30,7 +30,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 1,
     explanation:
       "У међумозгу (хипоталамусу) су центри за глад, жеђ и телесну температуру. Мали мозак усклађује покрете и равнотежу, а продужена мождина управља дисањем и радом срца.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 90,
@@ -44,7 +44,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 1,
     explanation:
       "У кожи су рецептори за додир, притисак, бол, топлоту и хладноћу — више различитих врста него у било ком другом наведеном органу. Око има рецепторе само за светлост.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 91,
@@ -63,7 +63,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 0,
     explanation:
       "Прве колоније настале су тако што се ћелије исте врсте после деобе нису раздвојиле, већ су остале заједно, као код данашњег волвокса. Из таквих колонија касније су се развили вишећелијски организми.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 92,
@@ -82,7 +82,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 2,
     explanation:
       "Хипофиза лучи хормоне који подстичу сазревање јајне ћелије у јајнику, а јајници луче полне хормоне (естроген и прогестерон) који мењају слузокожу материце током циклуса.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 93,
@@ -96,7 +96,7 @@ export const napredniGradja: Question[] = [
     correctAnswer: 2,
     explanation:
       "Гусеница има усни апарат за гризење и храни се лишћем, а одрасли лептир сише нектар из цветова. Гусеница не лети, а шест правих ногу имају и гусеница и одрасли лептир.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   // Четврто поље у књизи већ носи слово Д. У збирци прва ставка гласи
   // „примају драж“ (једнина).
@@ -108,7 +108,6 @@ export const napredniGradja: Question[] = [
     type: "order",
     question:
       "Одржавање равнотеже при различитим положајима тела је сложен процес који захтева учешће више органских система. Поређај по редоследу како се остварује равнотежа при свакој промени положаја тела, тако што ћеш у поља уписати одговарајућа слова.",
-    hint: "У збирци је четврто поље већ попуњено: Д.",
     items: [
       "А – чулни рецептори у унутрашњем уху примају драж",
       "Б – мали мозак прима и обрађује информације и шаље наређења мишићима",
@@ -117,9 +116,11 @@ export const napredniGradja: Question[] = [
       "Д – моторни нерви проводе надражај (наређење) до мишића ефектора",
     ],
     correctOrder: [1, 3, 2, 5, 4],
+    prefilled: [{ position: 4, item: 4 }],
+    slots: "box",
     explanation:
       "Рецептори чула равнотеже у унутрашњем уху примају драж, сензитивни нерв је проводи до малог мозга, мали мозак обради информацију и шаље наређење, моторни нерви га проводе до мишића, а покрет мишића враћа тело у равнотежу: А – В – Б – Д – Г.",
-    answerOrigin: { kind: "solutions-2019", task: 87 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 95,
@@ -140,7 +141,7 @@ export const napredniGradja: Question[] = [
     correctAnswers: [0, 3, 4],
     explanation:
       "У страху се активира симпатички део нервног система, а надбубрежна жлезда лучи адреналин. Заједно припремају тело за борбу или бекство — између осталог шире зенице. Парасимпатикус зенице сужава.",
-    answerOrigin: { kind: "solutions-2019", task: 88 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 96,
@@ -153,6 +154,6 @@ export const napredniGradja: Question[] = [
     correctAnswer: 1,
     explanation:
       "Дуготрајан стрес повећава лучење желудачне киселине и слаби заштиту слузокоже желуца, што може довести до упале, па и до чира на желуцу.",
-    answerOrigin: { kind: "solutions-2019", task: 89 },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

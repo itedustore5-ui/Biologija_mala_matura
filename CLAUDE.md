@@ -96,7 +96,7 @@ npm run build
 | `mala-matura/client` | `artifacts/biologija-kviz` (React 19, Vite) |
 | `server/src/scoring.ts`, `normalizeText` | `artifacts/api-server/src/lib/scoring.ts` |
 | `server/src/csv.ts` | `artifacts/api-server/src/lib/csv.ts` — колоне исте као у српском |
-| `npm test` | `pnpm --filter @workspace/api-server test` (38 тестова) |
+| `npm test` | `pnpm --filter @workspace/api-server test` (47 тестова) |
 | `npm run typecheck` | `pnpm run typecheck` у корену |
 | `/submit` | `POST /api/check` (један задатак) и `POST /api/attempts` |
 | база и шема | `lib/db` + SQL миграције у `lib/db/migrations/` |
@@ -106,9 +106,9 @@ npm run build
 за српски. Мењају се кроз git, не кроз админ.
 
 Уз `test`, пре комита и `verify:scoring`, `verify:exams`, `verify:tekst` (из
-`artifacts/api-server`). `verify:scoring` набраја и задатке чији тачан одговор
-још није проверен у решењима збирке 2025/26 — скенирана збирка их нема; стање
-и спорни задаци (16, 32, 50) су у `docs/PREPISIVANJE.md`.
+`artifacts/api-server`). Свих 120 одговора је проверено у решењима збирке
+2025/26 (књига стр. 155–163); текст задатака стоји тачно као у књизи, и са
+штампарским грешкама. Детаљи су у `docs/PREPISIVANJE.md`.
 
 Build тражи `PORT` и `BASE_PATH` у окружењу; из Git Bash-а и
 `MSYS_NO_PATHCONV=1`. Биологија мора имати своју базу — табеле се зову исто као

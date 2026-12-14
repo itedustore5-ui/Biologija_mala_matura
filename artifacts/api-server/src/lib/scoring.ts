@@ -159,12 +159,15 @@ export type SanitizedQuestion = {
   scored: boolean;
   options?: string[];
   optionImages?: string[];
-  fields?: { label: string }[];
+  fields?: { label: string; choices?: string[]; picks?: number }[];
   table?: { rows: string[]; columns: string[] };
+  chain?: (number | string)[];
   leftItems?: string[];
   rightItems?: string[];
   extraRight?: boolean;
   items?: string[];
+  prefilled?: { position: number; item: number }[];
+  slots?: "box" | "circle";
   statements?: string[];
   trueLabel?: string;
   falseLabel?: string;
@@ -205,9 +208,17 @@ export function sanitizeQuestion(q: Question): SanitizedQuestion {
       base.options = [...q.options];
       break;
     case "fill":
-      base.fields = q.fields.map((f) => ({ label: f.label }));
+      // `accepted` никад не иде клијенту; понуђене речи иду — у књизи их
+      // ученик види исписане уз задатак.
+      base.fields = q.fields.map((f) => {
+        const field: { label: string; choices?: string[]; picks?: number } = { label: f.label };
+        if (f.choices !== undefined) field.choices = [...f.choices];
+        if (f.picks !== undefined) field.picks = f.picks;
+        return field;
+      });
       if (q.table !== undefined)
         base.table = { rows: [...q.table.rows], columns: [...q.table.columns] };
+      if (q.chain !== undefined) base.chain = [...q.chain];
       break;
     case "match":
       base.leftItems = [...q.leftItems];
@@ -216,6 +227,8 @@ export function sanitizeQuestion(q: Question): SanitizedQuestion {
       break;
     case "order":
       base.items = [...q.items];
+      if (q.prefilled !== undefined) base.prefilled = q.prefilled.map((g) => ({ ...g }));
+      if (q.slots !== undefined) base.slots = q.slots;
       break;
     case "tf":
       base.statements = [...q.statements];

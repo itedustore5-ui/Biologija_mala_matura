@@ -20,7 +20,7 @@ export const srednjiZdravlje: Question[] = [
     correctCells: [[2], [0, 1, 4], [3]],
     explanation:
       "Полни херпес, гениталне брадавице и сиду изазивају вируси. Сифилис изазива бактерија, а кандидијазу гљивица.",
-    answerOrigin: { kind: "solutions-2019", task: 72 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 79,
@@ -40,7 +40,7 @@ export const srednjiZdravlje: Question[] = [
     falseLabel: "НЕТАЧНО",
     explanation:
       "Алкохол успорава рад нервног система: особа слабије опажа, спорије реагује, лошије расуђује и губи координацију покрета. Зато је учешће у саобраћају под дејством алкохола опасно.",
-    answerOrigin: { kind: "solutions-2019", task: 73 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 80,
@@ -54,7 +54,7 @@ export const srednjiZdravlje: Question[] = [
     correctAnswer: 0,
     explanation:
       "На ниској температури бактерије се веома споро размножавају, па се месо спорије квари. Вируси, трихине и метиљи се у месу које стоји не намножавају.",
-    answerOrigin: { kind: "solutions-2019", task: 74 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 81,
@@ -68,7 +68,7 @@ export const srednjiZdravlje: Question[] = [
     correctAnswer: 2,
     explanation:
       "Штитна жлезда користи јод за стварање својих хормона, па упија и радиоактивни јод. Зато је после хаварије у Чернобиљу код многих људи оштећена баш штитна жлезда.",
-    answerOrigin: { kind: "solutions-2019", task: 75 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 82,
@@ -89,6 +89,6 @@ export const srednjiZdravlje: Question[] = [
     falseLabel: "НЕТАЧНО",
     explanation:
       "Енергетска пића садрже много кофеина и шећера: убрзавају рад срца и нагло подижу ниво шећера у крви. Нису замена за оброк и не препоручују се за учење — после кратког подстицаја следе умор и нервоза.",
-    answerOrigin: { kind: "solutions-2019", task: 76 },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

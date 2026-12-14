@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import type { Question, Revealed } from "@/lib/api";
 
 /**
@@ -278,6 +278,10 @@ export function QuestionView({
 const INPUT =
   "min-h-11 w-full border-0 border-b border-muted-foreground/60 bg-transparent px-1 text-[17px] outline-none focus:border-foreground disabled:opacity-70";
 
+/** Избор уместо уписа, кад књига сама нуди речи или бројеве. */
+const CHOICE =
+  "min-h-11 min-w-[5rem] max-w-full rounded-md border border-muted-foreground/60 bg-background px-2 text-[17px] outline-none focus:border-foreground disabled:opacity-70";
+
 function Body({
   question,
   answer,
@@ -443,22 +447,114 @@ function Body({
         );
       }
 
-      return (
-        <div className="space-y-4">
-          {(question.fields ?? []).map((field, i) => (
-            <label key={i} className="block">
-              <span className="text-[15px] leading-relaxed">{field.label}:</span>
-              <input
-                type="text"
-                disabled={locked}
-                value={parts[i] ?? ""}
-                onChange={(e) => setPart(i, e.target.value)}
-                className={INPUT}
-              />
-            </label>
-          ))}
+      const fields = question.fields ?? [];
+
+      // Поље у које воде две кућице (две лево у задатку 21) чува се као
+      // „први, други“. Празна кућица остаје празна, да избор не склизне у
+      // суседну.
+      const pieces = (i: number) => {
+        const picks = fields[i]?.picks ?? 1;
+        const raw = parts[i] ?? "";
+        const values = picks > 1 ? raw.split(", ") : [raw];
+        while (values.length < picks) values.push("");
+        return values.slice(0, picks);
+      };
+      const setPiece = (i: number, k: number, value: string) => {
+        const values = pieces(i);
+        values[k] = value;
+        setPart(i, values.every((v) => v === "") ? "" : values.join(", "));
+      };
+
+      // Где књига сама даје речи или бројеве, ученик бира међу њима — на
+      // телефону је то брже и нема грешака у куцању. Остало се куца.
+      const control = (i: number, k: number) => {
+        const field = fields[i]!;
+        const name = (field.picks ?? 1) > 1 ? `${field.label}, ${k + 1}. кућица` : field.label;
+        const value = pieces(i)[k] ?? "";
+        if (field.choices) {
+          const short = field.choices.every((c) => c.length <= 3);
+          return (
+            <select
+              key={k}
+              disabled={locked}
+              value={value}
+              onChange={(e) => setPiece(i, k, e.target.value)}
+              aria-label={name}
+              className={CHOICE}
+            >
+              <option value="">{short ? "—" : "Изабери…"}</option>
+              {field.choices.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          );
+        }
+        return (
+          <input
+            key={k}
+            type="text"
+            disabled={locked}
+            value={value}
+            onChange={(e) => setPiece(i, k, e.target.value)}
+            aria-label={name}
+            className={INPUT}
+          />
+        );
+      };
+
+      const plainField = (i: number) => (
+        <div key={i}>
+          <p className="text-[15px] leading-relaxed">{fields[i]!.label}:</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {pieces(i).map((_, k) => control(i, k))}
+          </div>
         </div>
       );
+
+      // Шема као у књизи (задатак 21: две кућице → зигот → развиће →
+      // организам). На телефону тече одозго надоле, на ширем екрану слева
+      // надесно.
+      const chain = question.chain;
+      if (chain) {
+        const inChain = new Set(chain.filter((stage): stage is number => typeof stage === "number"));
+        return (
+          <div className="space-y-5">
+            <div className="flex flex-col items-center gap-1 md:flex-row md:justify-center md:gap-2">
+              {chain.map((stage, k) => (
+                <Fragment key={k}>
+                  {k > 0 ? (
+                    <span aria-hidden className="text-xl leading-none text-muted-foreground">
+                      <span className="md:hidden">↓</span>
+                      <span className="hidden md:inline">→</span>
+                    </span>
+                  ) : null}
+                  {typeof stage === "string" ? (
+                    <div className="rounded-2xl border-2 border-muted-foreground/70 px-4 py-2.5 text-[15px] font-medium">
+                      {stage}
+                    </div>
+                  ) : (
+                    // Кућице једног поља стоје једна испод друге, као у књизи. На
+                    // телефону, где шема тече одозго надоле, кратки избори
+                    // (бројеви у задатку 57) стају један до другог.
+                    <div
+                      className={`flex items-center gap-1.5 md:flex-col ${
+                        fields[stage]?.choices?.every((c) => c.length <= 3) ? "flex-row" : "flex-col"
+                      }`}
+                    >
+                      {pieces(stage).map((_, k2) => control(stage, k2))}
+                    </div>
+                  )}
+                </Fragment>
+              ))}
+            </div>
+            {fields.map((_, i) => (inChain.has(i) ? null : plainField(i)))}
+          </div>
+        );
+      }
+
+      return <div className="space-y-4">{fields.map((_, i) => plainField(i))}</div>;
     }
 
     // ── Повежи: у сваком реду тачно један кружић ──────────────────────────
@@ -570,44 +666,97 @@ function Body({
     // ── Поређај ───────────────────────────────────────────────────────────
     case "order": {
       const items = question.items ?? [];
+      const n = items.length;
+      // Слово испред ставке („Б – удварање мужјака;“) — оно се уписује у поље.
+      const letters = items.map((item, i) => /^\s*(\S+)\s+–/.exec(item)?.[1] ?? String(i + 1));
+      const given = question.prefilled ?? [];
+      const fixed = new Map(given.map((g) => [g.position - 1, g.item]));
+
+      // Одговор се чува као и до сада — за сваку ставку њено место — а ланац
+      // показује обрнуто: које слово стоји у ком пољу.
+      const atPos: (number | undefined)[] = Array.from({ length: n }, () => undefined);
+      selected.forEach((pos, item) => {
+        if (Number.isInteger(pos) && pos >= 1 && pos <= n) atPos[pos - 1] = item;
+      });
+      for (const [p, item] of fixed) atPos[p] = item;
+
+      const place = (p: number, item: number | undefined) => {
+        const next = [...atPos];
+        // Слово стоји у само једном пољу: ако је већ негде, одатле се брише.
+        if (item !== undefined) next.forEach((it, q) => (it === item ? (next[q] = undefined) : null));
+        next[p] = item;
+        for (const [q, it] of fixed) next[q] = it;
+        const positions = Array.from({ length: n }, () => -1);
+        next.forEach((it, q) => {
+          if (it !== undefined) positions[it] = q + 1;
+        });
+        onChange(positions.join(","));
+      };
+
+      const shape = question.slots === "circle" ? "rounded-full" : "rounded-md";
+      const choosable = items.map((_, j) => j).filter((j) => ![...fixed.values()].includes(j));
+      const border = (p: number) => {
+        const item = atPos[p];
+        if (!locked || !reveal?.correctOrder) return "border-muted-foreground/70";
+        return item !== undefined && reveal.correctOrder[item] === p + 1
+          ? "border-emerald-500"
+          : "border-rose-500";
+      };
+
       return (
-        <div className="space-y-3">
-          {items.map((item, i) => (
-            <label key={i} className="flex items-center gap-3">
-              <select
-                disabled={locked}
-                aria-label={`Место за: ${item}`}
-                value={
-                  selected[i] === undefined || Number.isNaN(selected[i])
-                    ? ""
-                    : String(selected[i])
-                }
-                onChange={(e) => {
-                  const next = [...selected];
-                  while (next.length < items.length) next.push(-1);
-                  next[i] = Number(e.target.value);
-                  onChange(next.join(","));
-                }}
-                className={`min-h-11 w-16 shrink-0 rounded-md border bg-background px-2 text-center text-[17px] outline-none ${
-                  locked && reveal?.correctOrder
-                    ? reveal.correctOrder[i] === selected[i]
-                      ? "border-emerald-500"
-                      : "border-rose-500"
-                    : "border-muted-foreground/60 focus:border-foreground"
-                }`}
-              >
-                <option value="">—</option>
-                {items.map((_, j) => (
-                  <option key={j} value={j + 1}>
-                    {j + 1}
-                  </option>
-                ))}
-              </select>
-              <span className="flex-1 whitespace-pre-line text-[15px] leading-relaxed">
-                {item}
-              </span>
-            </label>
-          ))}
+        <div className="space-y-4">
+          <ul className="space-y-1.5 text-[15px] leading-relaxed">
+            {items.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+          {/* Пет поља од 44px са стрелицама тражи око 320px, а на телефону
+              од 320px у картици има око 254px — тамо ланац тече одозго надоле. */}
+          <div className="flex flex-col items-center gap-1 min-[440px]:flex-row min-[440px]:justify-center">
+            {atPos.map((item, p) => (
+              <Fragment key={p}>
+                {p > 0 ? (
+                  <span aria-hidden className="leading-none text-muted-foreground">
+                    <span className="min-[440px]:hidden">↓</span>
+                    <span className="hidden min-[440px]:inline">→</span>
+                  </span>
+                ) : null}
+                {fixed.has(p) ? (
+                  <span
+                    aria-label={`${p + 1}. поље: ${letters[fixed.get(p)!]}`}
+                    className={`flex h-11 w-11 items-center justify-center border-2 text-[17px] font-semibold ${shape} ${border(p)}`}
+                  >
+                    {letters[fixed.get(p)!]}
+                  </span>
+                ) : (
+                  <select
+                    disabled={locked}
+                    aria-label={`${p + 1}. поље`}
+                    value={item === undefined ? "" : String(item)}
+                    onChange={(e) => place(p, e.target.value === "" ? undefined : Number(e.target.value))}
+                    className={`h-11 w-11 appearance-none border-2 bg-background text-center text-[17px] font-semibold outline-none [text-align-last:center] focus:border-foreground disabled:opacity-100 ${shape} ${border(p)}`}
+                  >
+                    <option value=""> </option>
+                    {choosable.map((j) => (
+                      <option key={j} value={j}>
+                        {letters[j]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Fragment>
+            ))}
+          </div>
+          {locked && reveal?.correctOrder ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Тачан редослед:{" "}
+              {items
+                .map((_, j) => j)
+                .sort((x, y) => reveal.correctOrder![x]! - reveal.correctOrder![y]!)
+                .map((j) => letters[j])
+                .join(" → ")}
+            </p>
+          ) : null}
         </div>
       );
     }

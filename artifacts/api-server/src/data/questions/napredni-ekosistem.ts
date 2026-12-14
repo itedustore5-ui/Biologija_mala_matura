@@ -23,7 +23,7 @@ export const napredniEkosistem: Question[] = [
     correctAnswer: 2,
     explanation:
       "Кад се кружнице не додирују, нише се не преклапају: врсте користе различите ресурсе и не такмиче се. Што је преклапање веће, врсте више деле исту храну и простор.",
-    answerOrigin: { kind: "solutions-2019", task: 96 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   // У књизи се слова уписују у нивое пирамиде. Овде се за сваког члана мреже
   // бира ниво — исто знање, а избегава се куцање слова: ћирилично „А“ и „В“ и
@@ -51,7 +51,7 @@ export const napredniEkosistem: Question[] = [
     correctPairs: [3, 2, 1, 0, 2, 1],
     explanation:
       "У основи пирамиде су произвођачи — траве (А). Изнад њих су биљоједи: скакавци и пољски мишеви (Б, Д), затим потрошачи који се њима хране: жабе и лисице (В, Ђ), а на врху роде (Г), које једу жабе.",
-    answerOrigin: { kind: "solutions-2019", task: 97 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 106,
@@ -70,7 +70,7 @@ export const napredniEkosistem: Question[] = [
     correctAnswer: 3,
     explanation:
       "Сагоревањем, разлагањем и дисањем угљен-диоксид се ослобађа у ваздух. Фотосинтезом га биљке, напротив, узимају из ваздуха и везују у храну.",
-    answerOrigin: { kind: "solutions-2019", task: 98 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 107,
@@ -89,7 +89,7 @@ export const napredniEkosistem: Question[] = [
     ],
     explanation:
       "На шеми је 10 љутића на површини од 10 × 10 = 100 квадратних метара. Густина је 10 : 100 = 0,1 јединке по метру квадратном.",
-    answerOrigin: { kind: "solutions-2019", task: 99 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 108,
@@ -108,7 +108,7 @@ export const napredniEkosistem: Question[] = [
     correctAnswer: 3,
     explanation:
       "Сукцесија се завршава екосистемом који одговара клими подручја. Острво је у тропском појасу, где је топло и влажно током целе године, па ће на крају настати тропска кишна шума.",
-    answerOrigin: { kind: "solutions-2019", task: 100 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   // Одговор по школском градиву и по решењу задатка 101 издања 2019/20
   // (фреон → истањење озонског омотача). Азот-субоксид у науци такође оштећује
@@ -125,7 +125,7 @@ export const napredniEkosistem: Question[] = [
     correctAnswer: 1,
     explanation:
       "Фреони (из старих фрижидера, клима-уређаја и спрејева) у високим слојевима атмосфере разграђују озон и стварају „озонске рупе“. Угљен-диоксид и метан појачавају ефекат стаклене баште.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 110,
@@ -138,7 +138,7 @@ export const napredniEkosistem: Question[] = [
     correctAnswers: [1, 3],
     explanation:
       "Реинтродукција враћа у природу врсте које су ту нестале, а пошумљавање ствара станишта за многе врсте — обоје повећава биодиверзитет. Инвазивне врсте потискују домаће, а дезертификација (ширење пустиња) уништава станишта.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 111,
@@ -159,6 +159,6 @@ export const napredniEkosistem: Question[] = [
     falseLabel: "НЕТАЧНО",
     explanation:
       "Одрживи развој задовољава потребе данашњих људи тако да ресурса остане и за будуће генерације: ресурси се користе мудро, а економски развој усклађује са очувањем природе. Трошење ресурса „док их има“ супротно је томе.",
-    answerOrigin: { kind: "solutions-2019", task: 103 },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

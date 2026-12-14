@@ -31,13 +31,19 @@ export type Question = {
   options?: string[];
   /** Слике понуђених одговора кад су одговори цртежи (графици, кружнице). */
   optionImages?: string[];
-  fields?: { label: string }[];
+  /** `choices`: речи које књига нуди — бирају се уместо куцања; `picks`: колико кућица води у поље. */
+  fields?: { label: string; choices?: string[]; picks?: number }[];
   /** Кућице за упис распоређене у табелу; `fields` иду ред по ред. */
   table?: { rows: string[]; columns: string[] };
+  /** Шема из књиге: број је индекс поља, текст је кућица већ исписана у књизи. */
+  chain?: (number | string)[];
   leftItems?: string[];
   rightItems?: string[];
   extraRight?: boolean;
   items?: string[];
+  /** Поља ланца већ попуњена у књизи (position је 1-базно, item индекс ставке). */
+  prefilled?: { position: number; item: number }[];
+  slots?: "box" | "circle";
   statements?: string[];
   trueLabel?: string;
   falseLabel?: string;
@@ -105,6 +111,8 @@ export type Catalog = {
       key: Area;
       label: string;
       questionCount: number;
+      /** Бројеви задатака из књиге у овој области. */
+      questionIds: number[];
       scoredCount: number;
       bestScore: number | null;
       attemptsCount: number;

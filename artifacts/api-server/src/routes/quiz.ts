@@ -60,6 +60,9 @@ router.get("/catalog", requireAuth, async (req, res) => {
           key: area.key,
           label: area.label,
           questionCount: list.length,
+          // Бројеви задатака из књиге, да ученик на картици области види које
+          // задатке из збирке ту решава (нпр. 48–51).
+          questionIds: list.map((q) => q.id),
           scoredCount: list.filter(isScored).length,
           // Најбољи резултат се чита из покушаја баш те области, а не из
           // „најбољег укупног“ покушаја: области се вежбају одвојено, па

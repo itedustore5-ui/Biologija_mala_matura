@@ -16,7 +16,7 @@ export const srednjiNasledjivanje: Question[] = [
     correctPairs: [0, 1, 1, 0],
     explanation:
       "Код полног размножавања стварају се гамети (полне ћелије), који се спајају оплођењем. Деоба и пупљење су начини бесполног размножавања — нова јединка настаје од једног родитеља, без полних ћелија.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 63,
@@ -29,7 +29,7 @@ export const srednjiNasledjivanje: Question[] = [
     correctAnswer: 3,
     explanation:
       "Зигот је оплођена јајна ћелија: настаје спајањем јајне ћелије и сперматозоида, дакле полних ћелија. Мејозом полне ћелије тек настају, а митозом се зигот касније дели.",
-    answerOrigin: { kind: "solutions-2019", task: 58 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 64,
@@ -51,7 +51,7 @@ export const srednjiNasledjivanje: Question[] = [
     falseLabel: "НЕТАЧНО",
     explanation:
       "Једнојајчани близанци настају из једне оплођене јајне ћелије која се у раном развићу подели на два дела, па имају исте гене. Двојајчани близанци настају из две јајне ћелије које оплоде два сперматозоида — могу бити и различитог пола.",
-    answerOrigin: { kind: "solutions-2019", task: 59 },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 65,
@@ -65,7 +65,7 @@ export const srednjiNasledjivanje: Question[] = [
     correctAnswer: 1,
     explanation:
       "Гени одређују основу грађе мишића, али их вежбање повећава и обликује — на њих утичу и гени и средина. Број костију и боја очију зависе само од гена, а тренинг не мења ни то да ли је неко леворук.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   {
     id: 66,
@@ -84,7 +84,7 @@ export const srednjiNasledjivanje: Question[] = [
     correctPairs: [0, 1, 1, 0],
     explanation:
       "Код конвергентне еволуције несродни организми у сличним условима развију сличне особине: крило инсекта и птице, меснато стабло кактуса и пустињске млечике. Код дивергентне еволуције сродни организми се прилагођавају различитим условима, па од исте основе настају различити облици: пераје делфина и шапа вука, кљунови Дарвинових зеба.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
   // У складу са решењем задатка 47 издања 2019/20: кратке уши поларних
   // животиња су прилагођеност на хладну средину.
@@ -100,6 +100,6 @@ export const srednjiNasledjivanje: Question[] = [
     correctAnswer: 0,
     explanation:
       "Мале уши имају малу површину, па преко њих тело губи мање топлоте — у хладној средини то је предност. Животиње топлих предела, као пустињска лисица, имају велике уши.",
-    answerOrigin: { kind: "derived" },
+    answerOrigin: { kind: "solutions-2025" },
   },
 ];

@@ -85,6 +85,26 @@ for (const q of questions) {
         if (f.accepted.length === 0) fail(q, `поље „${f.label}“ нема ниједан прихватљив облик`);
       if (q.table && q.table.rows.length * q.table.columns.length !== q.fields.length)
         fail(q, "табела има другачији број кућица него што има поља");
+      // Поље са избором: тачан упис мора да се састави од понуђених речи, иначе
+      // ученик тачан одговор не може ни да изабере.
+      for (const f of q.fields) {
+        if (!f.choices) {
+          if (f.picks !== undefined) fail(q, `поље „${f.label}“ има више кућица, а нема избор`);
+          continue;
+        }
+        if (f.choices.length < 2) fail(q, `поље „${f.label}“ нуди само један одговор`);
+        const picks = f.picks ?? 1;
+        const parts = picks > 1 ? f.accepted[0]!.split(", ") : [f.accepted[0]!];
+        if (parts.length !== picks)
+          fail(q, `поље „${f.label}“: први облик нема ${picks} дела раздвојена зарезом`);
+        for (const part of parts)
+          if (!f.choices.includes(part)) fail(q, `поље „${f.label}“: „${part}“ није међу понуђенима`);
+      }
+      if (q.chain) {
+        const refs = q.chain.filter((c): c is number => typeof c === "number");
+        if (new Set(refs).size !== refs.length) fail(q, "поље се у шеми јавља двапут");
+        for (const r of refs) if (r < 0 || r >= q.fields.length) fail(q, `шема показује на поље ${r} којег нема`);
+      }
       break;
     case "match":
       if (q.correctPairs.length !== q.leftItems.length)
@@ -95,6 +115,9 @@ for (const q of questions) {
         fail(q, "означено је да има вишка, а десна колона није дужа");
       break;
     case "order": {
+      for (const g of q.prefilled ?? [])
+        if (q.correctOrder[g.item] !== g.position)
+          fail(q, `попуњено поље ${g.position} не одговара тачном редоследу`);
       const expected = [...Array(q.items.length)].map((_, i) => i + 1);
       const sorted = [...q.correctOrder].sort((a, b) => a - b);
       if (q.correctOrder.length !== q.items.length || sorted.some((v, i) => v !== expected[i]))
@@ -154,6 +177,8 @@ for (const q of questions) {
   if (q.type === "single" || q.type === "multi")
     q.options.forEach((o, i) => checkScript(q, `одговор ${i + 1}`, o));
   if (q.type === "pick") q.tokens.forEach((t, i) => checkScript(q, `део ${i + 1}`, t));
+  if (q.type === "fill")
+    q.fields.forEach((f) => f.choices?.forEach((c) => checkScript(q, `избор у пољу „${f.label}“`, c)));
   if (q.type === "tf") q.statements.forEach((s, i) => checkScript(q, `тврдња ${i + 1}`, s));
   if (q.type === "match") {
     q.leftItems.forEach((t, i) => checkScript(q, `лева ставка ${i + 1}`, t));
@@ -280,7 +305,13 @@ for (const q of questions) {
     if (key in sanitized) fail(q, `поље „${key}“ стиже клијенту пре одговора`);
   }
 
-  const serialized = JSON.stringify(sanitized);
+  // Списак за избор се прескаче: тачан упис је у њему намерно, међу осталим
+  // речима, као што је и у књизи.
+  const serialized = JSON.stringify(
+    q.type === "fill"
+      ? { ...sanitized, fields: q.fields.map((f) => ({ label: f.label })) }
+      : sanitized,
+  );
   // Текст тачног одговора не сме да се појави ни као вредност неког другог
   // поља — на пример у објашњењу залуталом у `question`.
   if (q.type === "fill") {
